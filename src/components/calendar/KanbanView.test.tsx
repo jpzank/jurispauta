@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { saveLocalContents } from '@/lib/localContentsStore';
 import type { ContentItem } from '@/types/content';
 import { KanbanView } from './KanbanView';
@@ -18,8 +18,15 @@ const scheduledContent: ContentItem = {
 };
 
 beforeEach(() => {
+  // The reschedule picker disables past days, so pin "today" before the fixture dates.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 7, 20));
   window.localStorage.clear();
   window.dispatchEvent(new StorageEvent('storage', { key: null }));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe('KanbanView', () => {
